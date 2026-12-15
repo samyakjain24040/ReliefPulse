@@ -19,10 +19,12 @@ concurrency:
 jobs:
   preview:
     runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
     steps:
       - name: Checkout
         if: github.event.action != 'closed'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Stage static site
         if: github.event.action != 'closed'
@@ -34,6 +36,7 @@ jobs:
             --exclude='_site' \
             --exclude='.gitignore' \
             --exclude='README.md' \
+            --exclude='CONTRIBUTING.md' \
             ./ _site/
 
       - name: Deploy or remove PR preview
