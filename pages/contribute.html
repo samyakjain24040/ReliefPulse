@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contribute — ReliefPulse</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <a class="brand" href="../index.html">
+          <span class="brand-pulse" aria-hidden="true"></span>
+          <span>ReliefPulse</span>
+        </a>
+        <span class="badge">Contribute</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-secondary" href="../index.html">Live Map</a>
+        <a class="btn btn-secondary" href="./dmrc.html">DMRC &amp; Charities</a>
+        <a class="btn btn-primary" href="./contribute.html">Contribute</a>
+        <button id="theme-toggle" class="btn btn-ghost" type="button">
+          Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="report-shell">
+      <section class="report-card">
+        <h1 style="margin: 0; font-size: 1.5rem">
+          Contribute to ReliefPulse (MIT Open Source)
+        </h1>
+        <p class="muted-note" style="font-size: 0.9rem">
+          ReliefPulse is 100% free and open-source under the MIT License.
+          Contributions of country emergency helplines, verified charities, UI
+          improvements, and bug fixes are welcome.
+        </p>
+      </section>
+
+      <section class="report-card">
+        <h2 style="margin: 0; font-size: 1.15rem">Ways to Contribute</h2>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h4>Add Country Helplines</h4>
+            <p>
+              Add or verify emergency phone numbers, advisories, and official
+              disaster agency portals in <code>assets/data/countries.js</code>.
+            </p>
+          </article>
+          <article class="guide-card">
+            <h4>Add Verified Charities</h4>
+            <p>
+              Submit verified disaster relief organizations in
+              <code>assets/data/charities.js</code> (sorted A–Z automatically).
+            </p>
+          </article>
+          <article class="guide-card">
+            <h4>Zero-Cost Rule</h4>
+            <p>
+              All contributions must use free, keyless public APIs and
+              MIT-compatible libraries so hosting on GitHub Pages remains $0.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-card">
+        <h2 style="margin: 0; font-size: 1.15rem">
+          Pull Request &amp; Live Preview Workflow
+        </h2>
+        <ol
+          style="
+            margin: 0;
+            padding-left: 1.25rem;
+            display: grid;
+            gap: 0.45rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+          "
+        >
+          <li>
+            Fork or branch from <code>main</code> and edit the static HTML, CSS,
+            or JS files directly (no build step required).
+          </li>
+          <li>
+            Test locally by opening <code>index.html</code> or running a local
+            static server.
+          </li>
+          <li>
+            Open a Pull Request on GitHub—GitHub Actions automatically deploys a
+            live preview at <code>/pr-preview/pr-&lt;number&gt;/</code> and
+            comments the link on your PR.
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <script src="../assets/js/shared.js" defer></script>
+    <script>
+      window.addEventListener("DOMContentLoaded", function () {
+        window.ReliefPulseShared.initTheme(
+          document.getElementById("theme-toggle")
+        );
+      });
+    </script>
+  </body>
+</html>
