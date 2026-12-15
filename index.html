@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ReliefPulse — Live Disaster Early Warning &amp; Map</title>
+    <meta
+      name="description"
+      content="Real-time disaster early warning, interactive border-neutral satellite map, location search, and related news."
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <a class="brand" href="./index.html">
+          <span class="brand-pulse" aria-hidden="true"></span>
+          <span>ReliefPulse</span>
+        </a>
+      </div>
+
+      <form id="search-form" class="search-bar" role="search">
+        <label class="sr-only" for="location-input">Search location</label>
+        <input
+          id="location-input"
+          type="search"
+          placeholder="Search city or region (e.g. Delhi, Mumbai, Tokyo)..."
+          autocomplete="off"
+        />
+        <button id="search-btn" class="btn btn-primary" type="submit">
+          Search
+        </button>
+        <button
+          id="geolocate-btn"
+          class="btn btn-secondary"
+          type="button"
+          title="Use my current location"
+        >
+          My Location
+        </button>
+      </form>
+
+      <div class="topbar-actions">
+        <a class="btn btn-secondary" href="./pages/dmrc.html">DMRC &amp; Charities</a>
+        <a class="btn btn-secondary" href="./pages/contribute.html">Contribute</a>
+        <button id="safety-btn" class="btn btn-danger" type="button">
+          Safety &amp; Kit
+        </button>
+        <button id="export-btn" class="btn btn-ghost" type="button">
+          Export CSV
+        </button>
+        <button id="refresh-btn" class="btn btn-ghost" type="button">
+          Refresh
+        </button>
+        <button
+          id="theme-toggle"
+          class="btn btn-ghost"
+          type="button"
+          aria-label="Toggle color theme"
+        >
+          Theme
+        </button>
+      </div>
+    </header>
+
+    <section
+      id="early-warning-bar"
+      class="early-warning-bar"
+      aria-live="assertive"
+      hidden
+    >
+      <div class="ew-badge">EARLY WARNING</div>
+      <div id="ew-message" class="ew-message"></div>
+      <div class="ew-actions">
+        <button id="ew-locate-btn" class="btn btn-sm btn-warning" type="button">
+          Locate on Map
+        </button>
+        <a
+          id="ew-report-link"
+          class="btn btn-sm btn-ghost"
+          href="./pages/report.html"
+        >
+          View Report
+        </a>
+        <button
+          id="ew-dismiss-btn"
+          class="btn btn-sm btn-ghost"
+          type="button"
+          aria-label="Dismiss alert"
+        >
+          &times;
+        </button>
+      </div>
+    </section>
+
+    <section class="stats-bar" aria-label="Live summary">
+      <div class="stat-chip">
+        <span class="stat-label">Earthquakes</span>
+        <strong id="stat-quakes" class="stat-value">0</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Natural Events</span>
+        <strong id="stat-eonet" class="stat-value">0</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Early Alerts</span>
+        <strong id="stat-alerts" class="stat-value stat-alert">0</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Past 24h</span>
+        <strong id="stat-24h" class="stat-value">0</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Local Time</span>
+        <strong id="stat-localtime" class="stat-value">--:--</strong>
+      </div>
+      <div id="weather-pill" class="weather-pill" hidden>
+        <span id="weather-text"></span>
+      </div>
+      <div class="status-meta">
+        <label class="auto-refresh-toggle">
+          <input id="auto-refresh-checkbox" type="checkbox" checked />
+          <span>Auto (5m)</span>
+        </label>
+        <span id="last-updated">Loading live feeds...</span>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Filters and incident feed">
+        <div class="controls-panel">
+          <div class="control-group">
+            <div class="control-header">
+              <span class="control-label">Category</span>
+              <button id="reset-filters-btn" class="link-btn" type="button">
+                Reset Filters
+              </button>
+            </div>
+            <div id="category-filters" class="chip-row">
+              <button class="chip active" data-category="all" type="button">
+                All
+              </button>
+              <button class="chip" data-category="earthquake" type="button">
+                Earthquakes
+              </button>
+              <button class="chip" data-category="wildfire" type="button">
+                Wildfires
+              </button>
+              <button class="chip" data-category="storm" type="button">
+                Storms
+              </button>
+              <button class="chip" data-category="volcano" type="button">
+                Volcanoes
+              </button>
+              <button class="chip" data-category="flood" type="button">
+                Floods
+              </button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <label class="control-field">
+              <span>Time</span>
+              <select id="time-select">
+                <option value="0" selected>Last 7 Days</option>
+                <option value="24">Last 24 Hours</option>
+                <option value="6">Last 6 Hours</option>
+                <option value="1">Last 1 Hour</option>
+                <option value="custom">Specific Date &amp; Time</option>
+              </select>
+            </label>
+
+            <label class="control-field">
+              <span>Country</span>
+              <select id="country-filter-select">
+                <option value="all" selected>All Countries</option>
+              </select>
+            </label>
+
+            <label class="control-field">
+              <span>Earthquake Mag</span>
+              <select id="mag-select">
+                <option value="all" selected>All Tiers</option>
+                <option value="micro">M0.0–M2.9 (Micro)</option>
+                <option value="minor">M3.0–M4.9 (Minor–Light)</option>
+                <option value="moderate">M5.0–M6.9 (Moderate–Strong)</option>
+                <option value="major">M7.0+ (Major–Great)</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="custom-date-row" class="control-row custom-date-row" hidden>
+            <label class="control-field">
+              <span>From (Local)</span>
+              <input id="date-from" type="datetime-local" />
+            </label>
+            <label class="control-field">
+              <span>To (Local)</span>
+              <input id="date-to" type="datetime-local" />
+            </label>
+            <div class="custom-date-actions">
+              <span id="date-range-hint" class="date-hint">Local time</span>
+              <button
+                id="apply-date-btn"
+                class="btn btn-primary btn-sm"
+                type="button"
+              >
+                Apply Range
+              </button>
+            </div>
+          </div>
+
+          <div class="control-row" style="grid-template-columns: 1fr">
+            <label class="control-field">
+              <span>Sort</span>
+              <select id="sort-select">
+                <option value="newest">Newest</option>
+                <option value="severity">Severity</option>
+                <option value="nearest">Nearest to Search</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="active-location-bar" class="location-bar" hidden>
+            <span id="active-location-text"></span>
+            <div class="location-bar-actions">
+              <button id="copy-location-btn" class="link-btn" type="button">
+                Share
+              </button>
+              <button id="clear-location-btn" class="link-btn" type="button">
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+        <ul id="incident-list" class="incident-list" aria-live="polite"></ul>
+      </aside>
+
+      <section class="map-pane" aria-label="Interactive disaster map">
+        <div id="map" class="map-canvas"></div>
+
+        <div class="map-controls-overlay">
+          <label class="layer-switch">
+            <input id="shading-toggle" type="checkbox" checked />
+            <span>Impact Zones</span>
+          </label>
+          <label class="layer-switch">
+            <span>Map View</span>
+            <select id="basemap-select">
+              <option value="satellite" selected>Satellite (Neutral)</option>
+              <option value="terrain">Terrain</option>
+            </select>
+          </label>
+          <button
+            id="reset-map-btn"
+            class="btn btn-secondary btn-sm"
+            type="button"
+          >
+            Reset View
+          </button>
+        </div>
+
+        <div class="map-legend" aria-label="Map legend">
+          <span><i class="legend-icon legend-quake">&#9678;</i>Earthquake</span>
+          <span><i class="legend-icon legend-fire">&#9650;</i>Wildfire</span>
+          <span><i class="legend-icon legend-storm">&#10042;</i>Storm</span>
+          <span><i class="legend-icon legend-volcano">&#9651;</i>Volcano</span>
+          <span><i class="legend-icon legend-flood">&#9670;</i>Flood</span>
+          <span><i class="dot dot-target"></i>Location Pin</span>
+        </div>
+
+        <aside
+          id="event-drawer"
+          class="event-drawer"
+          aria-label="Selected event details and related news"
+          hidden
+        >
+          <div class="drawer-header">
+            <div>
+              <span id="drawer-tag" class="tag">Event</span>
+              <h2 id="drawer-title">Event Details</h2>
+            </div>
+            <button
+              id="drawer-close-btn"
+              class="btn btn-ghost btn-sm"
+              type="button"
+              aria-label="Close event panel"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div id="drawer-meta" class="drawer-meta"></div>
+
+          <div class="drawer-actions">
+            <a
+              id="drawer-report-link"
+              class="btn btn-primary"
+              href="./pages/report.html"
+            >
+              View Full Report &amp; Official Source
+            </a>
+          </div>
+
+          <div class="drawer-news">
+            <div class="news-head">
+              <h3>Related News</h3>
+              <span id="news-status" class="muted-note">Loading...</span>
+            </div>
+            <ul id="drawer-news-list" class="news-list"></ul>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <dialog id="safety-modal" class="modal" aria-labelledby="safety-title">
+      <div class="modal-header">
+        <h2 id="safety-title">Emergency Preparedness &amp; Country Helplines</h2>
+        <button
+          id="close-safety-btn"
+          class="btn btn-ghost"
+          type="button"
+          aria-label="Close modal"
+        >
+          &times; Close
+        </button>
+      </div>
+      <div class="modal-body">
+        <section class="modal-section">
+          <div class="country-select-row">
+            <h3 style="margin: 0">Country Emergency Numbers &amp; Advisory</h3>
+            <label class="sr-only" for="country-select">Select country</label>
+            <select id="country-select"></select>
+          </div>
+          <div id="country-emergency-grid" class="emergency-grid"></div>
+          <div id="country-advisory" class="advisory-box"></div>
+          <div id="country-portals" class="official-portals"></div>
+        </section>
+
+        <section class="modal-section">
+          <div class="section-head">
+            <h3 style="margin: 0">
+              72-Hour Emergency Kit Checklist
+              <span id="kit-progress" class="badge" style="margin-left: 0.4rem">0 / 10</span>
+            </h3>
+            <div style="display: flex; align-items: center; gap: 0.65rem">
+              <button id="print-kit-btn" class="link-btn" type="button">
+                Print
+              </button>
+              <button id="reset-kit-btn" class="link-btn" type="button">
+                Reset
+              </button>
+            </div>
+          </div>
+          <p class="muted-note" style="margin-top: 0.3rem">
+            Saved locally in your browser.
+          </p>
+          <ul id="kit-checklist" class="checklist"></ul>
+        </section>
+
+        <section class="modal-section">
+          <h3>Quick Action Guides</h3>
+          <div class="guide-grid">
+            <article class="guide-card">
+              <h4>Earthquake</h4>
+              <p>
+                <strong>Drop, Cover, and Hold On.</strong> Stay away from
+                glass and heavy furniture. Expect aftershocks.
+              </p>
+            </article>
+            <article class="guide-card">
+              <h4>Wildfire</h4>
+              <p>
+                Follow local evacuation orders early. Close vents/windows, wear
+                an N95 mask if smoky, and keep vehicle fueled.
+              </p>
+            </article>
+            <article class="guide-card">
+              <h4>Flood</h4>
+              <p>
+                Move to higher ground immediately. Never walk or drive through
+                moving floodwater.
+              </p>
+            </article>
+            <article class="guide-card">
+              <h4>Cyclone / Storm</h4>
+              <p>
+                Shelter in an interior room away from windows. Unplug sensitive
+                electronics and follow local alerts.
+              </p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog
+      id="external-confirm-modal"
+      class="modal"
+      aria-labelledby="ext-confirm-title"
+    >
+      <div class="modal-header">
+        <h2 id="ext-confirm-title">Leaving ReliefPulse</h2>
+        <button
+          id="ext-cancel-x"
+          class="btn btn-ghost btn-sm"
+          type="button"
+          aria-label="Cancel"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0">
+          You are about to open an external website in a new tab:
+        </p>
+        <p
+          id="ext-target-url"
+          class="muted-note"
+          style="word-break: break-all; font-weight: 600"
+        ></p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem">
+          <button id="ext-cancel-btn" class="btn btn-secondary" type="button">
+            Cancel
+          </button>
+          <a
+            id="ext-proceed-link"
+            class="btn btn-primary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Continue &nearr;
+          </a>
+        </div>
+      </div>
+    </dialog>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="./assets/data/countries.js" defer></script>
+    <script src="./assets/data/scales.js" defer></script>
+    <script src="./assets/js/shared.js" defer></script>
+    <script src="./assets/js/app.js" defer></script>
+  </body>
+</html>

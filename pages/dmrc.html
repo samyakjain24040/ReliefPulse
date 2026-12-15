@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DMRC &amp; Relief Charities (A–Z) — ReliefPulse</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <a class="brand" href="../index.html">
+          <span class="brand-pulse" aria-hidden="true"></span>
+          <span>ReliefPulse</span>
+        </a>
+        <span class="badge">DMRC</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-secondary" href="../index.html">Live Map</a>
+        <a class="btn btn-primary" href="./dmrc.html">DMRC &amp; Charities</a>
+        <a class="btn btn-secondary" href="./contribute.html">Contribute</a>
+        <button id="theme-toggle" class="btn btn-ghost" type="button">
+          Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="report-shell">
+      <section class="report-card">
+        <h1 style="margin: 0; font-size: 1.5rem">
+          Disaster Management Resource Center (DMRC)
+        </h1>
+        <p class="muted-note" style="font-size: 0.9rem">
+          Verified disaster relief charities listed in alphabetical order (A–Z),
+          preparedness protocols, public APIs/data sources, and DMRC licensing
+          information.
+        </p>
+      </section>
+
+      <section class="report-card">
+        <div class="country-select-row" style="margin-bottom: 0">
+          <h2 style="margin: 0; font-size: 1.15rem">
+            Disaster Relief Charities (Alphabetical A–Z)
+          </h2>
+          <input
+            id="charity-filter"
+            class="charity-filter-input"
+            type="search"
+            placeholder="Filter charities by name or region..."
+          />
+        </div>
+        <div id="charity-grid" class="guide-grid"></div>
+      </section>
+
+      <section class="report-card">
+        <h2 style="margin: 0; font-size: 1.15rem">
+          Response &amp; Preparedness Phases
+        </h2>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h4>1. Before (Mitigation &amp; Kit)</h4>
+            <p>
+              Keep a 72-hour go-bag (water, food, flashlight, medicines, ID
+              copies), know local evacuation routes, and save national emergency
+              numbers.
+            </p>
+          </article>
+          <article class="guide-card">
+            <h4>2. During (Immediate Safety)</h4>
+            <p>
+              Follow official alerts from national agencies (NDMA, IMD, FEMA,
+              JMA). Avoid flooded roads, damaged power lines, and coastal
+              lowlands during tsunami warnings.
+            </p>
+          </article>
+          <article class="guide-card">
+            <h4>3. After (Recovery &amp; Aid)</h4>
+            <p>
+              Check for structural damage and gas leaks before re-entering
+              buildings. Use official channels and verified charities listed
+              above for relief support.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-card">
+        <h2 style="margin: 0; font-size: 1.15rem">
+          Disaster Classification &amp; Impact Scales
+        </h2>
+        <p class="muted-note" style="font-size: 0.85rem">
+          Standard severity tiers and disaster management actions for every
+          hazard type tracked in ReliefPulse.
+        </p>
+        <div id="scales-container" style="display: grid; gap: 1rem"></div>
+      </section>
+
+      <section class="report-card">
+        <h2 style="margin: 0; font-size: 1.15rem">
+          APIs &amp; Public Data Sources Used
+        </h2>
+        <p class="muted-note" style="font-size: 0.85rem">
+          All data is fetched client-side using free, keyless public endpoints
+          and MIT-compatible open-source libraries:
+        </p>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h4>USGS Earthquake API</h4>
+            <p>
+              Real-time M2.5+ earthquake GeoJSON feed (magnitude, depth,
+              coordinates, tsunami flag). Public Domain, no API key.
+            </p>
+            <a
+              class="link-btn"
+              href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson"
+              data-external="1"
+              >Feed Endpoint &nearr;</a
+            >
+          </article>
+          <article class="guide-card">
+            <h4>NASA EONET v3 API</h4>
+            <p>
+              Active wildfires, severe storms, and volcano events. Public Domain,
+              no API key.
+            </p>
+            <a
+              class="link-btn"
+              href="https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=150"
+              data-external="1"
+              >API Endpoint &nearr;</a
+            >
+          </article>
+          <article class="guide-card">
+            <h4>Open-Meteo Geocoding &amp; Weather</h4>
+            <p>
+              City/region search and live local temperature, wind speed (m/s),
+              and precipitation (mm). Free &amp; keyless.
+            </p>
+            <a
+              class="link-btn"
+              href="https://open-meteo.com/"
+              data-external="1"
+              >Open-Meteo &nearr;</a
+            >
+          </article>
+          <article class="guide-card">
+            <h4>Photon (Komoot / OSM)</h4>
+            <p>
+              Open-source geocoding fallback for location search. Free &amp;
+              keyless.
+            </p>
+            <a
+              class="link-btn"
+              href="https://photon.komoot.io/"
+              data-external="1"
+              >Photon API &nearr;</a
+            >
+          </article>
+          <article class="guide-card">
+            <h4>GDELT Project 2.0 Doc API</h4>
+            <p>
+              Live global news article lookup when inspecting a disaster event.
+              Free &amp; keyless.
+            </p>
+            <a
+              class="link-btn"
+              href="https://api.gdeltproject.org/api/v2/doc/doc"
+              data-external="1"
+              >GDELT API &nearr;</a
+            >
+          </article>
+          <article class="guide-card">
+            <h4>Esri World Imagery &amp; Shaded Relief</h4>
+            <p>
+              Border-neutral satellite and terrain map tiles rendered via
+              Leaflet 1.9.4 (BSD-2-Clause).
+            </p>
+            <a
+              class="link-btn"
+              href="https://leafletjs.com/"
+              data-external="1"
+              >Leaflet &nearr;</a
+            >
+          </article>
+        </div>
+      </section>
+
+      <section class="report-card">
+        <h2 style="margin: 0; font-size: 1.15rem">
+          DMRC License &amp; Takedown Notice
+        </h2>
+        <p class="muted-note" style="font-size: 0.86rem; line-height: 1.55">
+          ReliefPulse is open-source software released under the
+          <strong>MIT License</strong>. If you believe any content or link
+          requires correction or removal, please open an issue on the project's
+          GitHub repository with the specific URL and details.
+        </p>
+      </section>
+    </main>
+
+    <dialog
+      id="external-confirm-modal"
+      class="modal"
+      aria-labelledby="ext-confirm-title"
+    >
+      <div class="modal-header">
+        <h2 id="ext-confirm-title">Leaving ReliefPulse</h2>
+        <button
+          id="ext-cancel-x"
+          class="btn btn-ghost btn-sm"
+          type="button"
+          aria-label="Cancel"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0">
+          You are about to open an external website in a new tab:
+        </p>
+        <p
+          id="ext-target-url"
+          class="muted-note"
+          style="word-break: break-all; font-weight: 600"
+        ></p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem">
+          <button id="ext-cancel-btn" class="btn btn-secondary" type="button">
+            Cancel
+          </button>
+          <a
+            id="ext-proceed-link"
+            class="btn btn-primary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Continue &nearr;
+          </a>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="../assets/data/charities.js" defer></script>
+    <script src="../assets/data/scales.js" defer></script>
+    <script src="../assets/js/shared.js" defer></script>
+    <script src="../assets/js/dmrc.js" defer></script>
+  </body>
+</html>

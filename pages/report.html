@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disaster Report — ReliefPulse</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <a class="brand" href="../index.html">
+          <span class="brand-pulse" aria-hidden="true"></span>
+          <span>ReliefPulse</span>
+        </a>
+        <span class="badge">Official Report</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-secondary" href="../index.html">Live Map</a>
+        <a class="btn btn-secondary" href="./dmrc.html">DMRC &amp; Charities</a>
+        <a class="btn btn-secondary" href="./contribute.html">Contribute</a>
+        <button id="theme-toggle" class="btn btn-ghost" type="button">
+          Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="report-shell">
+      <section class="report-card">
+        <div>
+          <span id="rep-tag" class="tag">Event</span>
+          <h1 id="rep-title" style="margin: 0.4rem 0 0; font-size: 1.5rem">
+            Loading Disaster Report...
+          </h1>
+          <p id="rep-subtitle" class="muted-note" style="margin-top: 0.25rem"></p>
+        </div>
+
+        <div id="rep-metrics" class="report-grid"></div>
+
+        <div id="rep-scale-box" class="scale-box" hidden></div>
+
+        <div id="rep-map" class="report-map" aria-label="Event location map"></div>
+
+        <div class="redirect-box">
+          <div>
+            <strong>Official External Report</strong>
+            <p id="rep-url-preview" class="muted-note" style="word-break: break-all"></p>
+          </div>
+          <a
+            id="rep-external-btn"
+            class="btn btn-primary"
+            href="https://earthquake.usgs.gov/"
+            data-external="1"
+          >
+            Open Official Page &nearr;
+          </a>
+        </div>
+      </section>
+
+      <section class="report-card">
+        <div class="news-head">
+          <h2 style="margin: 0; font-size: 1.1rem">Related News Coverage</h2>
+          <span id="rep-news-status" class="muted-note">Loading...</span>
+        </div>
+        <ul id="rep-news-list" class="news-list"></ul>
+      </section>
+    </main>
+
+    <dialog
+      id="external-confirm-modal"
+      class="modal"
+      aria-labelledby="ext-confirm-title"
+    >
+      <div class="modal-header">
+        <h2 id="ext-confirm-title">Leaving ReliefPulse</h2>
+        <button
+          id="ext-cancel-x"
+          class="btn btn-ghost btn-sm"
+          type="button"
+          aria-label="Cancel"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0">
+          You are about to open an external website in a new tab:
+        </p>
+        <p
+          id="ext-target-url"
+          class="muted-note"
+          style="word-break: break-all; font-weight: 600"
+        ></p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem">
+          <button id="ext-cancel-btn" class="btn btn-secondary" type="button">
+            Cancel
+          </button>
+          <a
+            id="ext-proceed-link"
+            class="btn btn-primary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Continue &nearr;
+          </a>
+        </div>
+      </div>
+    </dialog>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="../assets/data/scales.js" defer></script>
+    <script src="../assets/js/shared.js" defer></script>
+    <script src="../assets/js/report.js" defer></script>
+  </body>
+</html>
